@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>INTERVENTION WHATS PRO — Simulador</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f17" />
+  <style>
+    :root{
+      --bg:#0b0f17; --panel:#111827; --panel-2:#0f172a;
+      --muted:#94a3b8; --text:#e5e7eb;
+      --brand:#22d3ee; --brand-2:#10b981;
+      --danger:#ef4444; --warn:#f59e0b; --ok:#22c55e;
+      --shadow:0 12px 40px rgba(0,0,0,.35); --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(34,211,238,.06), transparent 60%),
+                  radial-gradient(1200px 600px at 120% 10%, rgba(16,185,129,.06), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      letter-spacing:.2px;
+    }
+
+    .app{display:grid; grid-template-rows:auto 1fr auto; min-height:100%}
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(15,23,42,.85), rgba(2,6,23,.65));
+      border-bottom:1px solid rgba(148,163,184,.14);
+      padding:14px;
+    }
+    .brand{
+      display:flex; flex-direction:row;
+      align-items:center; justify-content:center;
+      gap:14px;
+      font-weight:700; letter-spacing:.6px;
+      flex-wrap:wrap;
+    }
+    .pill{padding:4px 8px; border-radius:999px; background:#0b1220; border:1px solid rgba(148,163,184,.18); color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--ok);box-shadow:0 0 12px var(--ok);display:inline-block;margin-right:6px}
+
+    main{
+      max-width:1200px; margin:18px auto; padding:0 14px;
+      display:grid; grid-template-columns:300px 1fr; gap:18px;
+    }
+    @media (max-width:980px){ main{grid-template-columns:1fr} .side{order:2} }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--panel);
+      border:1px solid rgba(148,163,184,.12);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow); overflow:hidden;
+    }
+    .panel h3{
+      margin:0; padding:12px 14px; font-size:13px; color:var(--muted);
+      border-bottom:1px solid rgba(148,163,184,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+    }
+    .panel .content{padding:14px}
+
+    .kv{display:grid; grid-template-columns:120px 1fr; gap:8px 12px}
+    .kv .k{color:#9fb0c8}
+    .kv .v{color:#e8eef6}
+
+    .progress{height:10px; background:#0e1525; border:1px solid rgba(148,163,184,.14);
+      border-radius:999px; overflow:hidden;}
+    .progress > i{display:block; height:100%; width:0%;
+      background:linear-gradient(90deg,var(--brand),var(--brand-2));
+      box-shadow:0 0 22px rgba(34,211,238,.35);
+      transition:width .3s ease;}
+
+    .console{background:#0a1220; border:1px solid rgba(148,163,184,.14);
+      border-radius:12px; padding:10px; height:320px; overflow:auto;
+      font-size:12.5px; line-height:1.45;}
+    .log{white-space:pre-wrap;margin:0}
+    .log .t{color:#6ee7ff} .log .i{color:#a3e635} .log .w{color:#fbbf24} .log .e{color:#f87171}
+
+    .form{display:flex; flex-direction:column; gap:10px; align-items:flex-start;}
+    .field{display:flex; gap:8px; align-items:center;
+      background:#0b1220; border:1px solid rgba(148,163,184,.22); border-radius:12px; padding:10px 12px;}
+    .field input{background:transparent; border:none; color:#b8ffcc; outline:none; font:inherit; width:230px;}
+    .hint{color:var(--muted); font-size:12px}
+
+    .btn{background:#0b1220; border:1px solid rgba(239,68,68,.45);
+      padding:10px 14px; border-radius:12px; color:#fecaca; cursor:pointer;
+      transition:transform .06s ease, border-color .2s ease; user-select:none}
+    .btn:hover{border-color:#ef4444}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{border-color:rgba(34,211,238,.45); color:#e0fcff}
+
+    footer{padding:18px 14px; color:var(--muted); border-top:1px solid rgba(148,163,184,.12);
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent);}
+    .wrap{max-width:1200px; margin:0 auto}
+
+    .hidden{display:none !important}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid rgba(148,163,184,.25); background:#0b1220; color:#cde3ff}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="pill"><span class="dot"></span>ONLINE</span>
+        <span>INTERVENTION WHATS PRO</span>
+        <span class="pill">SIMULADOR EDUCATIVO</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- Lateral -->
+      <aside class="side">
+        <section class="panel">
+          <h3>Estado del sistema</h3>
+          <div class="content">
+            <div class="kv">
+              <div class="k">Objetivo</div><div class="v" id="kv-target">—</div>
+              <div class="k">Sesión</div><div class="v" id="kv-session">—</div>
+              <div class="k">Uptime</div><div class="v" id="kv-uptime">00:00</div>
+              <div class="k">Estado</div><div class="v"><span class="badge" id="kv-status">IDLE</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:18px">
+          <h3>Progreso</h3>
+          <div class="content">
+            <div class="progress"><i id="bar"></i></div>
+            <div class="hint" id="hint-step" style="margin-top:8px">Esperando inicio…</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Principal -->
+      <section class="main">
+        <section class="panel" id="panel-form">
+          <h3>Validación de objetivo</h3>
+          <div class="content">
+            <form class="form" onsubmit="return false;">
+              <label class="hint">Ingrese el número (ej. +593 9XXXXXXX)</label>
+              <div class="field">
+                <span>#</span>
+                <input type="text" id="numero" placeholder="+593 9XXXXXXX" autocomplete="off">
+              </div>
+              <button class="btn primary" id="btn-start">Iniciar</button>
+              <p class="hint" style="margin:8px 0 0">Este es un simulador UI. No se realizan conexiones reales.</p>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel hidden" id="panel-console">
+          <h3>Consola</h3>
+          <div class="content">
+            <div class="console" id="console" aria-live="polite"></div>
+            <button class="btn" id="btn-cancel" style="margin-top:10px">Cancelar</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span class="hint">© 2025 — Panel visual de simulación. Uso demostrativo/educativo.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const $=s=>document.querySelector(s);
+    const consoleEl=$('#console'),bar=$('#bar'),
+          kvTarget=$('#kv-target'),kvSession=$('#kv-session'),
+          kvUptime=$('#kv-uptime'),kvStatus=$('#kv-status'),
+          hintStep=$('#hint-step'),panelForm=$('#panel-form'),
+          panelConsole=$('#panel-console'),btnStart=$('#btn-start'),
+          btnCancel=$('#btn-cancel'),input=$('#numero');
+
+    let uptimeSecs=0, uptimeTimer=null, timerLogs=null;
+
+    const pad=n=>String(n).padStart(2,'0');
+    function ts(){const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;}
+    function log(type,msg){
+      const line=document.createElement('div'); line.className='log';
+      line.innerHTML=`<span class="t">[${ts()}]</span> <span class="${type}">${msg}</span>`;
+      consoleEl.appendChild(line); consoleEl.scrollTop=consoleEl.scrollHeight;
+    }
+    function setStatus(text){kvStatus.textContent=text;}
+    function startUptime(){
+      clearInterval(uptimeTimer); uptimeSecs=0; kvUptime.textContent='00:00';
+      uptimeTimer=setInterval(()=>{uptimeSecs++;const m=Math.floor(uptimeSecs/60),s=uptimeSecs%60;
+        kvUptime.textContent=`${pad(m)}:${pad(s)}`;},1000);
+    }
+    function stopUptime(){if(uptimeTimer)clearInterval(uptimeTimer);}
+    function randomSession(){return 'SID-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();}
+
+    function buildLines(numero){
+      return [
+        {t:'i',m:`[*] Objetivo seleccionado: ${numero}`},
+        {t:'i',m:`[*] Estableciendo conexión con ${numero}...`},
+        {t:'w',m:'[!] Latencia alta detectada. Reintentando handshake…'},
+        {t:'i',m:'[*] Conexión segura establecida.'},
+        {t:'i',m:'[*] Accediendo a la base de datos de WhatsApp…'},
+        {t:'i',m:'[*] Obteniendo credenciales del dispositivo…'},
+        {t:'w',m:'[!] Advertencia: clave de sesión próxima a expirar.'},
+        {t:'i',m:'[*] Decodificando mensajes cifrados…'},
+        {t:'e',m:'[x] Error temporal en módulo de cifrado. Reintentando…'},
+        {t:'i',m:'[*] Módulo de cifrado recuperado.'},
+        {t:'i',m:'[*] Verificando archivos multimedia…'},
+        {t:'i',m:'[*] Acceso concedido. Mostrando conversaciones…'},
+        {t:'i',m:'-----------------------------------------------'},
+        {t:'i',m:'Últimos chats:'},
+        {t:'i',m:'- +593 98x3x1x: "ya saliste?"'},
+        {t:'i',m:'- +593 99xx9x7: "te dije q no mandes eso aki"'},
+        {t:'i',m:'- +593 97x5xx2: "todo bien, pero no digas nada"'},
+        {t:'i',m:'- +593 96x1x4x: "llego en 10 no digas na"'},
+        {t:'i',m:'- +593 98xx2x3: "no me gustó lo de ayer"'},
+        {t:'i',m:'- +593 96x4xx1: "q fue eso q subiste??"'},
+        {t:'i',m:'- +593 99x6x8x: "nos vemos dps, avísame"'},
+        {t:'i',m:'- +593 98x9x4x: "xq no contestas??"'},
+        {t:'i',m:'- +593 99xx1x5: "borraste los mensajes?"'},
+        {t:'i',m:'- +593 96x7x2x: "no se lo digas a nadie plis"'},
+        {t:'i',m:'- +593 97xx5x3: "normal, fue solo una salida"'},
+        {t:'i',m:'- +593 96x3xx7: "yo no tengo nada q ver con eso"'},
+        {t:'i',m:'- +593 99x2x6x: "jajaja no seas así"'},
+        {t:'i',m:'- +593 98xx7x9: "solo hablamos y ya"'},
+        {t:'i',m:'- +593 96xx3x5: "todo tranqui, no pasó nada"'},
+        {t:'i',m:'- +593 98x1xx4: "dime si alguien preguntó por mí"'},
+        {t:'i',m:'- +593 99x45x1: "te dije q no me gusta el secreto"'},
+        {t:'i',m:'- +593 96x99x7: "fue bonito mientras duró"'},
+        {t:'i',m:'- +593 98xx21x: "xfa no me metas en eso"'},
+        {t:'i',m:'- +593 99x77x3: "mejor no hablamos x aqui"'},
+        {t:'i',m:'-----------------------------------------------'},
+        {t:'i',m:'Simulación finalizada ✅'}
+      ];
+    }
+
+    function simulate(numero){
+      const lines=buildLines(numero); const total=lines.length; let i=0;
+      consoleEl.innerHTML=''; bar.style.width='0%'; hintStep.textContent='Inicializando módulos…';
+      clearInterval(timerLogs);
+      timerLogs=setInterval(()=>{
+        if(i>=total){clearInterval(timerLogs); setStatus('DONE'); hintStep.textContent='Completado ✅'; return;}
+        const {t,m}=lines[i]; log(t,m);
+        const pct=Math.round(((i+1)/total)*100); bar.style.width=pct+'%';
+        if(pct<25) hintStep.textContent='Inicializando módulos…';
+        else if(pct<50) hintStep.textContent='Analizando tráfico…';
+        else if(pct<75) hintStep.textContent='Decodificando…';
+        else if(pct<100) hintStep.textContent='Verificando medios…';
+        else hintStep.textContent='Completado ✅';
+        i++;
+      },500);
+    }
+
+    function resetAll(){
+      clearInterval(timerLogs); stopUptime(); setStatus('IDLE');
+      bar.style.width='0%'; hintStep.textContent='Esperando inicio…'; consoleEl.innerHTML='';
+      kvTarget.textContent='—'; kvSession.textContent='—'; kvUptime.textContent='00:00'; input.value='';
+      panelConsole.classList.add('hidden'); panelForm.classList.remove('hidden');
+    }
+
+    btnStart.addEventListener('click',()=>{
+      const numero=(input.value||'').trim(); if(!numero){alert('Por favor, ingrese un número.');return;}
+      kvTarget.textContent=numero; kvSession.textContent=randomSession(); setStatus('RUNNING');
+      panelForm.classList.add('hidden'); panelConsole.classList.remove('hidden');
+      startUptime(); simulate(numero);
+    });
+
+    btnCancel.addEventListener('click',()=>{log('e','[*] Simulación cancelada por el usuario.'); resetAll();});
+  </script>
+</body>
+</html>
